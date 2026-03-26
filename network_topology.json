@@ -1,0 +1,39 @@
+{
+    "nodes": {
+        "Router": "router",
+        "Firewall": "firewall",
+        "CoreSW": "switch",
+        "SW_01": "switch",
+        "SW_02": "switch",
+        "pc_01": "pc",
+        "pc_02": "pc"
+    },
+    "graph": {
+        "Router": {
+            "Firewall": 5
+        },
+        "Firewall": {
+            "Router": 5,
+            "CoreSW": 5
+        },
+        "CoreSW": {
+            "SW_01": 10,
+            "SW_02": 10,
+            "Firewall": 5
+        },
+        "SW_01": {
+            "CoreSW": 10,
+            "pc_01": 15
+        },
+        "SW_02": {
+            "CoreSW": 10,
+            "pc_02": 15
+        },
+        "pc_01": {
+            "SW_01": 15
+        },
+        "pc_02": {
+            "SW_02": 15
+        }
+    }
+}
