@@ -11,21 +11,21 @@ from ui.components import (
 def render_app_layout():
     # แถบด้านข้าง (Sidebar) สำหรับจัดการไฟล์
     with st.sidebar:
-        st.header("💾 จัดการไฟล์เครือข่าย")
-        st.markdown("บันทึกหรือโหลดโครงสร้างที่คุณวาดไว้เพื่อใช้ในครั้งต่อไป")
+        st.header("💾 Topology Management")
+        st.markdown("Save or load the network structure")
         
-        if st.button("💾 บันทึก Topology (Save)"):
+        if st.button("💾 Save Topology"):
             if save_topology():
-                st.success("บันทึกข้อมูลลงไฟล์ สำเร็จ!")
+                st.success("Topology saved successfully!")
                 
-        if st.button("📂 โหลด Topology (Load)"):
+        if st.button("📂 Load Topology"):
             if load_topology():
-                st.success("โหลดข้อมูล สำเร็จ!")
+                st.success("Topology loaded successfully!")
                 st.rerun()
                 
         st.markdown("---")
-        st.markdown("**คิวส่งข้อมูล (Queue):**")
-        st.write(f"จำนวนคิวที่รอ: {len(st.session_state.sim_queue)}")
+        st.markdown("**Packet Queue:**")
+        st.write(f"Queue count: {len(st.session_state.sim_queue)}")
 
     # ==========================================
     # แบ่งหน้าจอเป็น 2 ฝั่ง (ซ้าย 60% : ขวา 40%)
@@ -34,7 +34,7 @@ def render_app_layout():
     
     # ---------------- ฝั่งซ้าย: แสดงผลกราฟ ----------------
     with col_left:
-        st.subheader("🖥️ แผนผังเครือข่าย (Topology Display)")
+        st.subheader("Network Topology Visualization")
         
         # สร้างพื้นที่ว่าง (Placeholder) ไว้รอรับการวาดกราฟและ Log
         graph_placeholder = st.empty()
@@ -45,10 +45,10 @@ def render_app_layout():
 
     # ---------------- ฝั่งขวา: เครื่องมือควบคุม ----------------
     with col_right:
-        st.subheader("🛠️ ฟังก์ชันการทำงาน")
+        st.subheader("🛠️ Functionality")
         
         # ใช้ Tabs ย่อยในฝั่งขวาเพื่อให้ดูเป็นระเบียบ ไม่ยาวจนเกินไป
-        tab_manage, tab_sim, tab_analyze = st.tabs(["⚙️ จัดการเครือข่าย", "🚀 จำลองส่งข้อมูล", "📊 วิเคราะห์"])
+        tab_manage, tab_sim, tab_analyze = st.tabs(["⚙️ Device Management", "🚀 Simulation", "📊 Analysis"])
         
         with tab_manage:
             render_node_management()

@@ -80,69 +80,69 @@ def draw_network_graph(graph_data, nodes_meta, active_nodes=None):
 def render_node_management():
     #st.info(f"📁 ดึงรูปภาพไอคอนจาก: `{ICON_DIR}`")
     nodes_list = list(st.session_state.graph.keys())
-    with st.expander("➕ เพิ่ม Node", expanded=True):
+    with st.expander("➕ Add Device", expanded=True):
         col1, col2 = st.columns(2)
-        new_node = col1.text_input("ชื่อ Node ใหม่:")
-        device_type = col2.selectbox("ประเภทอุปกรณ์:", DEVICE_TYPES)
-        if st.button("เพิ่ม Node"):
+        new_node = col1.text_input("Device Name:")
+        device_type = col2.selectbox("Device Type:", DEVICE_TYPES)
+        if st.button("Add Device"):
             if add_node(st.session_state.graph, st.session_state.nodes, new_node, device_type):
-                st.success(f"เพิ่ม '{new_node}' สำเร็จ!")
+                st.success(f"Add '{new_node}' Successfully!")
                 st.rerun()
             else:
-                st.error("ชื่อว่าง หรือมีโหนดนี้อยู่แล้ว")
+                st.error("The name is empty, or this Device name already exists.")
                 
-    with st.expander("✏️ แก้ไข Node"):
+    with st.expander("✏️ Device Edit/Change"):
         if nodes_list:
-            node_to_edit = st.selectbox("เลือก Node:", nodes_list, key="edit_n")
+            node_to_edit = st.selectbox("Device:", nodes_list, key="edit_n")
             curr_type = st.session_state.nodes.get(node_to_edit, 'pc')
             e_col1, e_col2 = st.columns(2)
-            edited_node_name = e_col1.text_input("ชื่อใหม่:", value=node_to_edit, key="new_n_name")
+            edited_node_name = e_col1.text_input("Name:", value=node_to_edit, key="new_n_name")
             default_index = DEVICE_TYPES.index(curr_type) if curr_type in DEVICE_TYPES else 0
-            new_dev_type = e_col2.selectbox("ประเภทใหม่:", DEVICE_TYPES, index=default_index)
-            if st.button("บันทึกการแก้ไข Node"):
+            new_dev_type = e_col2.selectbox("Type:", DEVICE_TYPES, index=default_index)
+            if st.button("Save"):
                 if edit_node(st.session_state.graph, st.session_state.nodes, node_to_edit, edited_node_name, new_dev_type):
                     st.success("แก้ไขโหนดสำเร็จ!")
                     st.rerun()
                 else:
                     st.error("ไม่สามารถแก้ไขได้")
                 
-    with st.expander("🗑️ ลบ Node"):
-        node_to_del = st.selectbox("เลือก Node ที่ต้องการลบ:", [""] + nodes_list, key="del_n")
-        if st.button("ลบ Node"):
+    with st.expander("🗑️ Remove"):
+        node_to_del = st.selectbox("Choose Device:", [""] + nodes_list, key="del_n")
+        if st.button("Remove"):
             if delete_node(st.session_state.graph, st.session_state.nodes, node_to_del):
-                st.success("ลบ Node สำเร็จ!")
+                st.success("Remove Device Successfully!")
                 st.rerun()
 
 def render_link_management():
     nodes_list = list(st.session_state.graph.keys())
-    with st.expander("➕ สร้างเส้นเชื่อม", expanded=True):
+    with st.expander("➕ Create Link", expanded=True):
         if len(nodes_list) >= 2:
-            n_src = st.selectbox("โหนดที่ 1:", nodes_list, key="add_l_1")
-            n_dst = st.selectbox("โหนดที่ 2:", nodes_list, key="add_l_2")
-            cost = st.number_input("ค่า Cost:", min_value=1, value=10, key="add_cost")
-            if st.button("สร้างเส้นเชื่อม"):
+            n_src = st.selectbox("Source:", nodes_list, key="add_l_1")
+            n_dst = st.selectbox("Destination:", nodes_list, key="add_l_2")
+            cost = st.number_input("Cost:", min_value=1, value=10, key="add_cost")
+            if st.button("Create Link"):
                 if n_src == n_dst:
-                    st.warning("เชื่อมตัวเองไม่ได้")
+                    st.warning("Cannot connect a device to itself.")
                 else:
                     add_edge(st.session_state.graph, n_src, n_dst, cost)
                     st.success("สำเร็จ!")
                     st.rerun()
                     
-    with st.expander("✏️ แก้ไข/🗑️ ลบ เส้นเชื่อม"):
+    with st.expander("✏️ Edit/🗑️ Remove Link"):
         if len(nodes_list) >= 2:
-            e_src = st.selectbox("โหนด 1:", nodes_list, key="edit_l_1")
-            e_dst = st.selectbox("โหนด 2:", nodes_list, key="edit_l_2")
-            new_cost = st.number_input("ค่า Cost ใหม่:", min_value=1, value=10, key="edit_cost")
+            e_src = st.selectbox("Source:", nodes_list, key="edit_l_1")
+            e_dst = st.selectbox("Destination:", nodes_list, key="edit_l_2")
+            new_cost = st.number_input("Cost:", min_value=1, value=10, key="edit_cost")
             col1, col2 = st.columns(2)
             with col1:
-                if st.button("บันทึก"):
+                if st.button("Save link"):
                     if edit_edge(st.session_state.graph, e_src, e_dst, new_cost):
-                        st.success("สำเร็จ!")
+                        st.success("Save successful!")
                         st.rerun()
             with col2:
-                if st.button("ลบ"):
+                if st.button("Remove link"):
                     if delete_edge(st.session_state.graph, e_src, e_dst):
-                        st.success("สำเร็จ!")
+                        st.success("Link removed successfully!")
                         st.rerun()
 
 def render_topology_display(placeholder):
@@ -150,7 +150,7 @@ def render_topology_display(placeholder):
     if fig is not None:
         placeholder.pyplot(fig)
     else:
-        placeholder.info("ยังไม่มีข้อมูลเครือข่าย กรุณาเพิ่ม Node ด้านขวามือ")
+        placeholder.info("No devices in the network. Please add devices to display the topology.")
 
 # 🌟 ปรับปรุง: จำลองหลาย Packet แบบขนาน
 def render_simulation_panel(graph_placeholder, log_placeholder):
@@ -158,33 +158,33 @@ def render_simulation_panel(graph_placeholder, log_placeholder):
     
     if len(nodes_list) >= 2:
         col1, col2 = st.columns(2)
-        start_node = col1.selectbox("ต้นทาง:", nodes_list, key="sim_src")
-        end_node = col2.selectbox("ปลายทาง:", nodes_list, key="sim_dst")
+        start_node = col1.selectbox("Src:", nodes_list, key="sim_src")
+        end_node = col2.selectbox("Dst:", nodes_list, key="sim_dst")
         
         # 1. กล่องรับ Packet ลงคิว
-        if st.button("📥 เพิ่ม Packet ลงคิว", use_container_width=True):
+        if st.button("📥 Add Packet to Queue", use_container_width=True):
             if start_node == end_node:
-                st.warning("ต้นทางและปลายทางเดียวกัน")
+                st.warning("Src and Dst are the same")
             else:
                 pkt_id = len(st.session_state.sim_queue) + 1
                 st.session_state.sim_queue.append({'id': pkt_id, 'src': start_node, 'dst': end_node})
-                st.success(f"เพิ่มคิว (Packet #{pkt_id}): {start_node} ➡️ {end_node}")
+                st.success(f"Added to queue (Packet #{pkt_id}): {start_node} ➡️ {end_node}")
                 # หากมีการเพิ่มคิวใหม่ ให้รีเซ็ตวิดีโอที่เคยสร้างไว้
                 st.session_state.sim_frames = []
                 st.session_state.sim_current_frame = 0
                 
         # 2. แสดงคิวที่รอส่ง และปุ่มคำนวณวิดีโอ (จะแสดงก็ต่อเมื่อยังไม่ได้กดสร้างวิดีโอ)
         if st.session_state.sim_queue and not st.session_state.sim_frames:
-            st.markdown("### 📋 คิวที่รอส่ง:")
+            st.markdown("### 📋 Packet Queue:")
             for task in st.session_state.sim_queue:
                 st.write(f"**Packet #{task['id']}**: {task['src']} ➡️ {task['dst']}")
                 
-            if st.button("🚀 สร้างวิดีโอจำลอง (Generate Simulation)", type="primary", use_container_width=True):
+            if st.button("Generate Simulation", type="primary", use_container_width=True):
                 # ==========================================
                 # PRE-CALCULATION PHASE (คำนวณและเก็บลง Frame)
                 # ==========================================
                 st.session_state.sim_frames = []
-                logs_accumulated = ["**--- เริ่มการจำลองส่งข้อมูลแบบขนาน (Tick-based) ---**"]
+                logs_accumulated = ["**--- Start simulation packet sending (Tick-based) ---**"]
                 
                 # 🌟 จุดที่แก้ไข: คำนวณหาตำแหน่งเริ่มต้นของทุก Packet ในคิว
                 initial_active_nodes = {}
@@ -210,22 +210,22 @@ def render_simulation_panel(graph_placeholder, log_placeholder):
                     
                     if movements:
                         for pkt_id, f_node, t_node in movements:
-                            tick_log += f"<br>&nbsp;&nbsp;📡 Pkt #{pkt_id} ขยับจาก {f_node} ➡️ **{t_node}**"
+                            tick_log += f"<br>&nbsp;&nbsp;📡 Pkt #{pkt_id} Moved from {f_node} ➡️ **{t_node}**"
                             if t_node not in active_nodes_dict: active_nodes_dict[t_node] = []
                             active_nodes_dict[t_node].append(pkt_id)
                             
                     if arrived:
-                        for a in arrived: tick_log += f"<br>&nbsp;&nbsp;✅ **(Pkt #{a} ถึงปลายทางอย่างปลอดภัย!)**"
+                        for a in arrived: tick_log += f"<br>&nbsp;&nbsp;✅ **(Pkt #{a} To destination successfully!)**"
                         
                     waiting = []
                     for node, q in node_queues.items():
                         if q:
-                            waiting.append(f"{node} (รอ: {q})")
+                            waiting.append(f"{node} (Waiting: {q})")
                             if node not in active_nodes_dict: active_nodes_dict[node] = []
                             active_nodes_dict[node].extend(q)
                             active_nodes_dict[node] = list(set(active_nodes_dict[node]))
                             
-                    if waiting: tick_log += f"<br>&nbsp;&nbsp;🚦 **คิวรอประมวลผล:** {', '.join(waiting)}"
+                    if waiting: tick_log += f"<br>&nbsp;&nbsp;🚦 **Packet Queue:** {', '.join(waiting)}"
                         
                     logs_accumulated.append(tick_log)
                     
@@ -238,7 +238,7 @@ def render_simulation_panel(graph_placeholder, log_placeholder):
                     tick, movements, node_queues, arrived = step["tick"], step["movements"], step["node_queues"], step["arrived"]
                     
                 # บันทึก Frame สุดท้าย (จบการทำงาน)
-                logs_accumulated.append("🎉 **สิ้นสุดการจำลองข้อมูลทั้งหมด!**")
+                logs_accumulated.append("🎉 **End of simulation!**")
                 st.session_state.sim_frames.append({
                     "tick": "End",
                     "active_nodes": {},
@@ -251,23 +251,23 @@ def render_simulation_panel(graph_placeholder, log_placeholder):
         # 3. แสดง VIDEO PLAYER CONTROLS (จะแสดงก็ต่อเมื่อมี Frame ให้เล่นแล้ว)
         if st.session_state.sim_frames:
             st.markdown("---")
-            st.markdown("### 🎬 ควบคุมการเล่น (Timeline)")
+            st.markdown("### 🎬 Control Playback (Timeline)")
             max_frame = len(st.session_state.sim_frames) - 1
             
             # สไลเดอร์เลื่อนฉาก
-            selected_frame = st.slider("เลื่อนดูทีละฉาก (Frame):", 0, max_frame, st.session_state.sim_current_frame)
+            selected_frame = st.slider("Scroll to view frames:", 0, max_frame, st.session_state.sim_current_frame)
             st.session_state.sim_current_frame = selected_frame
             
             # ปุ่มควบคุม
             col_b1, col_b2, col_b3, col_b4, col_b5 = st.columns(5)
-            if col_b1.button("⏮️ แรกสุด"):
+            if col_b1.button("⏮️"):
                 st.session_state.sim_current_frame = 0
                 st.rerun()
-            if col_b2.button("◀️ ย้อนกลับ"):
+            if col_b2.button("◀️"):
                 if st.session_state.sim_current_frame > 0:
                     st.session_state.sim_current_frame -= 1
                     st.rerun()
-            if col_b3.button("▶️ เล่นอัตโนมัติ"):
+            if col_b3.button("Play"):
                 # ทำแอนิเมชันรันต่อเนื่องจาก Frame ปัจจุบันถึง Frame สุดท้าย
                 for f in range(st.session_state.sim_current_frame, max_frame + 1):
                     data = st.session_state.sim_frames[f]
@@ -277,11 +277,11 @@ def render_simulation_panel(graph_placeholder, log_placeholder):
                     time.sleep(1.0)
                 st.session_state.sim_current_frame = max_frame
                 st.rerun()
-            if col_b4.button("ถัดไป ▶️"):
+            if col_b4.button("▶️"):
                 if st.session_state.sim_current_frame < max_frame:
                     st.session_state.sim_current_frame += 1
                     st.rerun()
-            if col_b5.button("ท้ายสุด ⏭️"):
+            if col_b5.button("⏭️"):
                 st.session_state.sim_current_frame = max_frame
                 st.rerun()
                 
@@ -295,31 +295,32 @@ def render_simulation_panel(graph_placeholder, log_placeholder):
             log_placeholder.markdown("<br>".join(current_data["logs"]), unsafe_allow_html=True)
             
             st.markdown("---")
-            if st.button("🛑 ล้างข้อมูลและเริ่มใหม่", type="primary", use_container_width=True):
+            if st.button("🛑 Clear and restart", type="primary", use_container_width=True):
                 st.session_state.sim_queue.clear()
                 st.session_state.sim_frames = []
                 st.session_state.sim_current_frame = 0
                 st.rerun()
                 
     else:
-        st.info("กรุณาสร้างเครือข่ายก่อนทำการจำลอง")
+        st.info("Please add at least 2 devices to simulate packet sending.")
 
 def render_analysis_panel():
-    st.subheader("ข้อมูล Adjacency List")
+    st.subheader("Adjacency List")
     st.json(st.session_state.graph)
     st.subheader("Routing Table Summary")
     G, all_pairs, all_lengths = get_routing_table(st.session_state.graph)
     if all_pairs and len(G.nodes) > 1:
         try:
-            selected_router = st.selectbox("ดูตารางค้นหาเส้นทางของ Router:", list(G.nodes))
+            selected_router = st.selectbox("Choose a device:", list(G.nodes))
             if selected_router:
-                st.markdown(f"**ตารางหาเส้นทางที่ดีที่สุดจาก `{selected_router}`**")
+                st.markdown(f"**Table best path for `{selected_router}`**")
                 for dest in all_pairs[selected_router]:
                     if dest != selected_router:
                         path_str = ' -> '.join(all_pairs[selected_router][dest])
                         total_cost = all_lengths[selected_router][dest]
-                        st.write(f"- ไป **{dest}** (Cost: {total_cost}) ➡️ {path_str}")
+                        st.write(f"- To **{dest}** (Cost: {total_cost}) ➡️ {path_str}")
+                        #st.write(f"{path_str} (Cost: {total_cost})")
         except Exception:
-            st.write("เครือข่ายอาจขาดออกจากกัน")
+            st.write("The network may be disconnected")
     else:
-        st.write("ยังไม่มีเส้นทางให้คำนวณ")
+        st.write("No routes available for calculation")
